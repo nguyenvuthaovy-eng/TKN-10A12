@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocab Quest: Hoạt động cộng đồng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Fraunces:opsz,wght@9..144,800;9..144,900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1f1782;--panel:#2b21a6;--line:#5b50e6;--text:#f6f4ff;--muted:#c3bcff;--yellow:#f6d85c;--lav:#cbbffd;--ok:#6ee7a8;--bad:#ff9a9a;--ink:#17106b;--display:'Fraunces',Georgia,serif;--body:'Be Vietnam Pro',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:36px 36px;color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;min-height:100vh}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 44px}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(30px,8vw,46px);line-height:1.08;margin:6px 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--yellow);background:var(--yellow);color:var(--ink);font-weight:700;border-radius:12px;padding:12px 18px;min-height:48px}
+button.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+input[type=text],textarea{width:100%;background:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text)}
+textarea{min-height:130px;resize:vertical}
+label{display:block;font-size:15px;color:var(--muted);margin:0 0 4px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tag{display:inline-block;border:2px solid var(--lav);color:var(--lav);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;word-break:break-all}
+</style>
+
+<!-- ===================== HỌC SINH ===================== -->
+<div class="wrap" id="viewStudent">
+  <style>
+  .bar{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700;margin-bottom:10px}
+  .score{font-family:var(--display);font-weight:900;color:var(--yellow);font-size:28px;font-variant-numeric:tabular-nums}
+  .tbar{height:10px;background:var(--ink);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:14px}
+  .tbar>div{height:100%;width:100%;background:var(--yellow)}
+  .qcard{background:var(--ink);border:2px solid var(--line);border-radius:16px;padding:20px 16px;text-align:center;margin-bottom:12px}
+  .qlabel{color:var(--muted);font-size:15px;margin-bottom:6px}
+  .qtext{font-family:var(--display);font-weight:800;font-size:clamp(26px,7vw,40px);line-height:1.2;text-wrap:balance}
+  .qtext.sent{font-family:var(--body);font-weight:500;font-size:clamp(20px,5vw,26px);line-height:1.45}
+  .opts{display:grid;gap:10px}
+  .opt{text-align:left;background:var(--panel);color:var(--text);border-color:var(--line);font-weight:500;font-size:19px;min-height:58px}
+  .opt.right{background:rgba(110,231,168,.2);border-color:var(--ok)}
+  .opt.wrong{background:rgba(255,154,154,.2);border-color:var(--bad)}
+  .fb{min-height:28px;font-weight:700;margin:10px 0 4px;text-align:center}
+  .fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin-bottom:10px;align-items:center}
+  .tile{background:var(--panel);color:var(--text);border-color:var(--lav);padding:8px 12px;min-height:46px;font-weight:500;font-size:18px}
+  .tile.ans{background:var(--yellow);color:var(--ink);border-color:var(--yellow);font-weight:700}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  .stat div{background:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+  .stat b{display:block;font-family:var(--display);font-size:26px;color:var(--yellow)}
+  .weak{margin:6px 0 0;padding-left:20px}
+  .codebox{display:flex;gap:8px;flex-wrap:wrap}
+  .codebox input{flex:1 1 220px}
+  .typebox{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .typebox input{flex:1 1 200px;font-size:20px}
+  .pcard{display:block;width:100%;text-align:left;background:var(--panel);color:var(--text);border-color:var(--line);font-weight:500;font-size:17px;min-height:52px;margin-bottom:8px;line-height:1.4}
+  .pcard.empty{border-style:dashed;color:var(--muted);background:transparent}
+  .pcard.fill{border-color:var(--yellow)}
+  .pcard.lock{background:rgba(110,231,168,.2);border-color:var(--ok)}
+  .pcard b{color:var(--yellow)}
+  </style>
+
+  <section id="sIntro">
+    <span class="tag">Unit 4 · For a better community</span>
+    <h1>Vocab Quest</h1>
+    <p class="muted">Ôn từ vựng để viết về lợi ích của hoạt động cộng đồng. 5 vòng, khoảng 15 phút. Mỗi em chơi trên điện thoại của mình.</p>
+    <div class="panel">
+      <label for="nameIn">Tên và lớp của em (ví dụ: An 10A12)</label>
+      <input type="text" id="nameIn" maxlength="24" autocomplete="off">
+      <ul class="muted" style="margin:12px 0 0;padding-left:20px">
+        <li>Vòng 1: Nối nghĩa (10 câu, 20 giây mỗi câu)</li>
+        <li>Vòng 2: Điền từ vào câu (10 câu, 20 giây mỗi câu)</li>
+        <li>Vòng 3: Sắp xếp câu về lợi ích (5 câu, 60 giây mỗi câu)</li>
+        <li>Vòng 4: Tự gõ từ nối (8 câu, 60 giây mỗi câu, có gợi ý)</li>
+        <li>Vòng 5: Ghép câu thành đoạn văn (2 đoạn, 150 giây mỗi đoạn)</li>
+      </ul>
+    </div>
+    <button id="startBtn" type="button">Bắt đầu</button>
+    <p class="muted" style="margin-top:12px;font-size:15px">Sau mỗi vòng em nhận một mã kết quả. Gửi mã mới nhất cho cô để cô xem tiến độ.</p>
+  </section>
+
+  <section id="sQuiz" hidden>
+    <div class="bar"><span id="qRound"></span><span class="score" id="qScore">0</span></div>
+    <div class="tbar" aria-hidden="true"><div id="tbar"></div></div>
+    <div class="qcard">
+      <div class="qlabel" id="qLabel"></div>
+      <div class="qtext" id="qText"></div>
+    </div>
+    <div id="qOpts" class="opts"></div>
+    <div id="qBuild" hidden>
+      <div class="tiles" id="ansTiles" aria-label="Câu em đã ghép"></div>
+      <div class="tiles" id="bankTiles" aria-label="Các từ còn lại" style="border-style:solid"></div>
+      <div class="row"><button id="checkBtn" type="button">Kiểm tra</button><button id="clearBtn" type="button" class="ghost">Làm lại</button></div>
+    </div>
+    <div id="qType" hidden>
+      <div class="muted" id="typeHint"></div>
+      <div id="typeHint2" style="color:var(--yellow);font-weight:700;min-height:26px"></div>
+      <div class="typebox"><input type="text" id="typeIn" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Từ nối em viết"><button id="typeBtn" type="button">Trả lời</button></div>
+    </div>
+    <div id="qPara" hidden>
+      <p class="muted" style="font-size:15px">Gợi ý: câu mở đầu nêu ý chung, các câu giữa nêu từng lợi ích (có từ nối như First of all, Second, In addition), câu cuối là kết luận.</p>
+      <div id="paraSlots"></div>
+      <p class="muted" style="margin:6px 0">Các câu còn lại:</p>
+      <div id="paraBank"></div>
+      <div class="row"><button id="paraCheck" type="button">Kiểm tra</button><button id="paraClear" type="button" class="ghost">Làm lại</button></div>
+    </div>
+    <div class="fb" id="qFb" role="status" aria-live="polite"></div>
+    <div class="row" style="justify-content:space-between"><span class="muted" id="qTimeTxt"></span><button id="nextBtn" type="button" class="ghost" hidden>Tiếp</button></div>
+  </section>
+
+  <section id="sBetween" hidden>
+    <span class="tag" id="bTag"></span>
+    <h2 id="bTitle"></h2>
+    <div class="stat"><div><b id="bScore">0</b>điểm</div><div><b id="bRight">0</b>câu đúng</div><div><b id="bRounds">0/5</b>vòng</div></div>
+    <div class="panel" id="weakPanel" hidden><b>Từ cần ôn lại</b><ul class="weak" id="weakList"></ul></div>
+    <div class="panel">
+      <label for="codeOut">Mã kết quả của em (gửi cho cô)</label>
+      <div class="codebox"><input type="text" id="codeOut" class="code" readonly><button id="copyBtn" type="button">Sao chép</button></div>
+      <p class="muted" id="copyMsg" style="margin:8px 0 0;font-size:15px"></p>
+    </div>
+    <div class="row"><button id="nextRoundBtn" type="button">Vào vòng tiếp theo</button><button id="replayBtn" type="button" class="ghost" hidden>Chơi lại</button></div>
+  </section>
+</div>
+
+<!-- ===================== GIÁO VIÊN ===================== -->
+<div class="wrap" id="viewTeacher" hidden>
+  <style>
+  #viewTeacher{max-width:980px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+  .kpi b{display:block;font-family:var(--display);font-weight:900;font-size:34px;color:var(--yellow);line-height:1.1;font-variant-numeric:tabular-nums}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-size:14px;font-weight:700}
+  .dots{display:inline-flex;gap:5px;vertical-align:middle}
+  .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--lav);display:inline-block}
+  .dots i.on{background:var(--yellow);border-color:var(--yellow)}
+  .hb{display:grid;grid-template-columns:minmax(120px,210px) 1fr 120px;gap:10px;align-items:center;margin:6px 0}
+  .hb .t{height:16px;background:var(--ink);border:2px solid var(--line);border-radius:999px;overflow:hidden}
+  .hb .t>div{height:100%;background:var(--yellow)}
+  .hb .t.lav>div{background:var(--lav)}
+  .err{color:var(--bad);font-size:15px;margin-top:8px;white-space:pre-line}
+  details{border:2px solid var(--line);border-radius:12px;padding:4px 12px;margin-bottom:8px;background:var(--ink)}
+  summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+  .qr{display:grid;grid-template-columns:minmax(160px,1fr) 150px 110px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+  .qr.dim{opacity:.55}
+  .sb{height:14px;border-radius:999px;overflow:hidden;background:var(--panel);border:2px solid var(--line);display:flex}
+  .sb i{display:block;height:100%}
+  .sb .g{background:var(--ok)}.sb .r{background:var(--bad)}
+  @media(max-width:640px){.qr{grid-template-columns:1fr}}
+  .sample{border:2px dashed var(--yellow);color:var(--yellow);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;display:inline-block;margin-bottom:10px}
+  </style>
+  <span class="tag">Dành cho giáo viên</span>
+  <h1>Bảng tiến độ cả lớp</h1>
+  <p class="muted">Học sinh gửi mã kết quả sau mỗi vòng vào nhóm lớp. Cô dán cả đoạn chat vào ô bên dưới, hệ thống tự lọc mã, bỏ mã trùng, giữ mã mới nhất của từng em và cập nhật bảng ngay. Dữ liệu chỉ lưu trên thiết bị này.</p>
+  <div class="panel">
+    <label for="pasteIn">Dán mã hoặc dán cả đoạn chat (tự lọc mã)</label>
+    <textarea id="pasteIn" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="addBtn" type="button">Cập nhật bảng</button>
+      <button id="sampleBtn" type="button" class="ghost">Xem thử với dữ liệu mẫu</button>
+      <button id="clearAllBtn" type="button" class="ghost">Xóa hết</button>
+    </div>
+    <div class="muted" id="updInfo" role="status" style="margin-top:8px;font-size:15px"></div>
+    <div class="err" id="pasteErr" role="alert"></div>
+  </div>
+  <div id="dash" hidden>
+    <div class="sample" id="sampleTag" hidden>Đang hiển thị dữ liệu mẫu, không phải học sinh thật</div>
+    <div class="kpis">
+      <div class="kpi">Đã nộp mã<b id="kN">0</b></div>
+      <div class="kpi">Hoàn thành 5 vòng<b id="kDone">0</b></div>
+      <div class="kpi">Điểm trung bình<b id="kAvg">0</b></div>
+      <div class="kpi">Điểm cao nhất<b id="kMax">0</b></div>
+    </div>
+    <div class="panel"><h2>Độ chính xác từng vòng</h2><div id="roundBars"></div></div>
+    <div class="panel"><h2>5 câu cả lớp hay sai nhất</h2><div id="topBars"></div></div>
+    <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Thống kê từng câu: bao nhiêu em đúng, sai</h2><button id="sortBtn" type="button" class="ghost">Sắp xếp: sai nhiều nhất</button></div>
+      <p class="muted" style="font-size:15px;margin:8px 0">Chỉ tính các em được hỏi câu đó. Vòng 4 và 5: "sai" nghĩa là chưa đúng ngay lần đầu (kể cả khi sau đó đúng).</p>
+      <div id="qStats"></div></div>
+    <div class="panel"><h2>Tiến độ từng em</h2><div class="tw"><table><thead><tr><th>#</th><th>Học sinh</th><th>Tiến độ</th><th>Điểm</th><th>Vòng 1</th><th>Vòng 2</th><th>Vòng 3</th><th>Vòng 4</th><th>Vòng 5</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+  </div>
+  <p><a href="#" id="toStudent" style="color:var(--lav)">Mở trang học sinh</a></p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---------- DỮ LIỆU TỪ VỰNG (Global Success 10, Unit 4) ---------- */
+var WORDS=[
+{en:"volunteer (n/v)",vi:"tình nguyện viên; làm tình nguyện",g:"A"},
+{en:"volunteering activities",vi:"các hoạt động tình nguyện",g:"A"},
+{en:"community service",vi:"công tác phục vụ cộng đồng",g:"A"},
+{en:"community development",vi:"phát triển cộng đồng",g:"A"},
+{en:"charity",vi:"tổ chức từ thiện; việc từ thiện",g:"A"},
+{en:"non-profit organisation",vi:"tổ chức phi lợi nhuận",g:"A"},
+{en:"donate / donation",vi:"quyên góp; khoản quyên góp",g:"A"},
+{en:"homeless (adj)",vi:"vô gia cư",g:"A"},
+{en:"orphanage",vi:"trại trẻ mồ côi",g:"A"},
+{en:"hardship",vi:"khó khăn, gian khổ",g:"A"},
+{en:"participate in",vi:"tham gia (một hoạt động)",g:"B"},
+{en:"get involved in",vi:"dấn thân vào, tham gia vào",g:"B"},
+{en:"organise",vi:"tổ chức",g:"B"},
+{en:"raise money",vi:"gây quỹ",g:"B"},
+{en:"deliver",vi:"giao, chuyển đến tay",g:"B"},
+{en:"support (v)",vi:"hỗ trợ, ủng hộ",g:"B"},
+{en:"benefit (n/v)",vi:"lợi ích; mang lại lợi ích",g:"C"},
+{en:"opportunity",vi:"cơ hội",g:"C"},
+{en:"life experiences",vi:"kinh nghiệm sống",g:"C"},
+{en:"essential life skills",vi:"kỹ năng sống thiết yếu",g:"C"},
+{en:"time management skills",vi:"kỹ năng quản lý thời gian",g:"C"},
+{en:"communication skills",vi:"kỹ năng giao tiếp",g:"C"},
+{en:"sense of purpose",vi:"cảm giác có mục đích sống",g:"C"},
+{en:"boost confidence",vi:"tăng sự tự tin",g:"C"},
+{en:"come into contact with",vi:"tiếp xúc, kết nối với",g:"C"},
+{en:"similar interests",vi:"sở thích giống nhau",g:"C"},
+{en:"appreciate",vi:"trân trọng",g:"C"},
+{en:"positive (adj)",vi:"tích cực",g:"C"},
+{en:"generous",vi:"hào phóng",g:"D"},
+{en:"various",vi:"đa dạng, nhiều loại",g:"D"}
+];
+var CLASH=[[10,11],[0,1],[2,3],[4,5],[18,19],[19,20],[19,21],[20,21],[16,17]];
+function clash(a,b){return CLASH.some(function(p){return (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)})}
+var GAP=[
+{s:"Community service not only ____ the local area but also boosts our confidence.",a:"benefits",d:["participates","donates","delivers"],w:16},
+{s:"Teenagers can ____ in many volunteering activities at their school.",a:"participate",d:["donate","deliver","raise"],w:10},
+{s:"Our club sells handmade items to ____ money for flood victims.",a:"raise",d:["organise","participate","appreciate"],w:13},
+{s:"Volunteers ____ free meals to poor families every weekend.",a:"deliver",d:["raise","participate","appreciate"],w:14},
+{s:"He is very ____. He always gives a lot of money to charity.",a:"generous",d:["homeless","positive","similar"],w:28},
+{s:"Volunteering gives teenagers the ____ to develop essential life skills.",a:"opportunity",d:["orphanage","donation","hardship"],w:17},
+{s:"By joining a club, we come into ____ with people who have similar interests.",a:"contact",d:["charity","purpose","service"],w:24},
+{s:"Helping others gives many young people a sense of ____ in life.",a:"purpose",d:["hardship","donation","service"],w:22},
+{s:"Working in a team improves our ____ skills, so we can talk to people more easily.",a:"communication",d:["orphanage","donation","opportunity"],w:21},
+{s:"Skills such as ____ management help students use their study time well.",a:"time",d:["orphanage","donation","charity"],w:20},
+{s:"Many people lose their homes after floods, so many ____ people need food and shelter.",a:"homeless",d:["generous","positive","similar"],w:7},
+{s:"She gave money to a local ____ that helps poor children.",a:"charity",d:["benefit","opportunity","hardship"],w:4},
+{s:"The club offers ____ activities, such as helping at a food bank and selling handmade items.",a:"various",d:["generous","homeless","positive"],w:29},
+{s:"Volunteering makes us more ____ and helps us see the good things in life.",a:"positive",d:["homeless","various","similar"],w:27},
+{s:"We should ____ what we have and be thankful for our life.",a:"appreciate",d:["deliver","participate","organise"],w:26},
+{s:"____, volunteering helps us gain life experiences. Second, it improves our skills.",a:"First of all",d:["Finally","For instance","In contrast"],w:null},
+{s:"Volunteering has many benefits. ____, it helps us improve our communication skills.",a:"For example",d:["Because","However","Although"],w:null},
+{s:"Volunteering helps us make friends. ____, it boosts our confidence.",a:"What is more",d:["However","Because of","In contrast"],w:null}
+];
+var SENT=[
+"Volunteering gives teenagers many opportunities to gain life experiences.",
+"First of all, volunteer work helps us improve essential life skills.",
+"Community service not only benefits the local area but also boosts our confidence.",
+"Teenagers can come into contact with people who have similar interests.",
+"Volunteering helps young people find a sense of purpose in life.",
+"For example, we can raise money for homeless people."
+];
+var ROUND_INFO=[
+{name:"Vòng 1: Nối nghĩa",label:"Chọn nghĩa đúng của từ hoặc cụm từ",n:10,sec:20},
+{name:"Vòng 2: Điền từ vào câu",label:"Chọn từ hoặc cụm từ điền vào chỗ trống",n:10,sec:20},
+{name:"Vòng 3: Sắp xếp câu",label:"Chạm vào các từ để ghép thành câu hoàn chỉnh",n:5,sec:60},
+{name:"Vòng 4: Tự gõ từ nối",label:"Gõ từ nối còn thiếu (đọc gợi ý nghĩa tiếng Việt)",n:8,sec:60},
+{name:"Vòng 5: Ghép câu thành đoạn",label:"Chạm vào các câu theo đúng thứ tự để thành đoạn văn",n:2,sec:150}
+];
+var LINK_LABELS=["First of all","Second","Third","Finally","In addition / What is more","For example / For instance","such as","not only … but also"];
+var LINK=[
+{s:"____, volunteering gives us a chance to meet new friends.",a:["first of all","first"],show:"First of all",h:"Trước hết",k:0},
+{s:"Volunteering helps us make friends. ____, it improves our communication skills.",a:["second","secondly"],show:"Second",h:"Thứ hai",k:1},
+{s:"First, we learn new skills. Second, we make new friends. ____, we feel more positive about life.",a:["third","thirdly"],show:"Third",h:"Thứ ba",k:2},
+{s:"Volunteering gives us a sense of purpose. ____, it makes us proud of ourselves.",a:["finally","last but not least"],show:"Finally",h:"Cuối cùng",k:3},
+{s:"Volunteering is fun. ____, it gives us a sense of purpose.",a:["in addition","what is more","moreover","besides"],show:"In addition",h:"Ngoài ra, hơn nữa (2 từ)",k:4},
+{s:"Volunteering helps us make friends. ____, it boosts our confidence.",a:["what is more","in addition","moreover","besides"],show:"What is more",h:"Hơn thế nữa (3 từ)",k:4},
+{s:"Volunteers help in many ways. ____, they deliver free meals to poor families.",a:["for example","for instance"],show:"For example",h:"Ví dụ (2 từ)",k:5},
+{s:"Teenagers can join many activities. ____, they can clean up parks or raise money for charity.",a:["for instance","for example"],show:"For instance",h:"Ví dụ, cách nói khác (2 từ)",k:5},
+{s:"Teenagers can join various activities, ____ cleaning parks or selling handmade items.",a:["such as"],show:"such as",h:"chẳng hạn như (2 từ)",k:6},
+{s:"Community service not only benefits the local area ____ boosts our confidence.",a:["but also"],show:"but also",h:"mà còn (2 từ)",k:7}
+];
+var PARAS=[
+["Volunteering has many benefits for teenagers.","First of all, it gives us a chance to meet new friends.","Second, it helps us improve our communication skills.","Finally, it makes us more positive about life.","In conclusion, teenagers should take part in volunteering activities."],
+["Community service brings many benefits to young people.","First of all, it helps us gain life experiences.","For example, we can learn how to work in a team.","In addition, volunteering gives us a sense of purpose in life.","In conclusion, we should get involved in community activities."],
+["Volunteering is good for both the community and the volunteers.","First of all, it supports people who are in need, such as homeless people.","Second, it helps volunteers appreciate what they have.","What is more, volunteers come into contact with people who have similar interests.","In conclusion, volunteering benefits everyone."]
+];
+
+var OFF=[0,30,48,54,64],NRES=67,RLEN=[10,10,5,8,2];
+var ITEMS=[];
+WORDS.forEach(function(w){ITEMS.push({r:0,t:w.en+": "+w.vi})});
+GAP.forEach(function(g){ITEMS.push({r:1,t:g.s.replace("____","["+g.a+"]")})});
+SENT.forEach(function(x){ITEMS.push({r:2,t:x})});
+LINK.forEach(function(l){ITEMS.push({r:3,t:l.s.replace("____","["+l.show+"]")})});
+PARAS.forEach(function(x){ITEMS.push({r:4,t:x[0]+" …"})});
+if(ITEMS.length!==NRES)throw new Error("NRES");
+
+/* ---------- MÃ KẾT QUẢ ---------- */
+function chk(s){s=s.toUpperCase();var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%1296}return h.toString(36).toUpperCase().padStart(2,"0")}
+function cleanName(s){
+  var t=String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^A-Za-z0-9 ]/g,"").trim().replace(/\s+/g,"_").slice(0,20);
+  return t||"HS";
+}
+function encRes(res){
+  var out="";
+  for(var g=0;g<8;g++){
+    var v=0;
+    for(var k=0;k<9;k++){var i=g*9+k;v=v*3+(i<NRES?res[i]:0)}
+    out+=v.toString(36).toUpperCase().padStart(3,"0");
+  }
+  return out;
+}
+function decRes(str){
+  var res=[];
+  for(var g=0;g<8;g++){
+    var v=parseInt(str.substr(g*3,3),36);
+    if(!(v>=0&&v<19683))return null;
+    var d=[];
+    for(var k=0;k<9;k++){d.unshift(v%3);v=Math.floor(v/3)}
+    res=res.concat(d);
+  }
+  return res.slice(0,NRES);
+}
+function buildCode(name,score,rounds,res){
+  var body=["VQ2",name,score,rounds,encRes(res)].join("-");
+  return body+"-"+chk(body);
+}
+function parseCode(line){
+  var t=String(line).trim().replace(/\s+/g,"");
+  if(!t)return null;
+  var p=t.split("-");
+  if(p[0].toUpperCase()!=="VQ2"||p.length!==6||p[4].length!==24)return {err:"không đúng định dạng (có thể là mã cũ)"};
+  var body=p.slice(0,5).join("-");
+  if(chk(body)!==p[5].toUpperCase())return {err:"mã bị sai hoặc thiếu ký tự"};
+  var score=+p[2],rounds=+p[3],res=decRes(p[4]);
+  if(!res||!(score>=0&&score<=600&&rounds>=1&&rounds<=5))return {err:"số liệu không hợp lệ"};
+  var c=[],ok=true;
+  for(var r=0;r<5;r++){
+    var asked=0,right=0;
+    for(var i=OFF[r];i<OFF[r]+(r===0?30:r===1?18:r===2?6:r===3?10:3);i++){if(res[i]>0)asked++;if(res[i]===1)right++}
+    if(asked!==(rounds>r?RLEN[r]:0))ok=false;
+    c.push(right);
+  }
+  if(!ok)return {err:"số liệu không khớp"};
+  return {name:p[1].replace(/_/g," "),score:score,rounds:rounds,c:c,res:res,raw:t};
+}
+
+/* ---------- HỌC SINH ---------- */
+var S=null,nextT=null;
+function show(id){["sIntro","sQuiz","sBetween"].forEach(function(x){$(x).hidden=x!==id});window.scrollTo(0,0)}
+function newGame(name){
+  S={name:cleanName(name),score:0,rounds:0,c:[0,0,0,0,0],res:new Array(NRES).fill(0),r:0,qs:[],qi:0,streak:0,locked:false,tm:null,dl:0,total:0,build:null};
+}
+function distract(w){
+  var same=[],other=[];
+  WORDS.forEach(function(x,i){if(i===w||clash(i,w))return;(x.g===WORDS[w].g?same:other).push(i)});
+  var pool=shuffle(same).slice(0,3);
+  if(pool.length<3)pool=pool.concat(shuffle(other).slice(0,3-pool.length));
+  return pool;
+}
+function buildR1(){
+  return shuffle(WORDS.map(function(_,i){return i})).slice(0,10).map(function(w){
+    var ids=shuffle([w].concat(distract(w)));
+    return {w:w,ri:w,text:WORDS[w].en,opts:ids.map(function(i){return WORDS[i].vi}),ans:ids.indexOf(w)};
+  });
+}
+function buildR2(){
+  return shuffle(GAP.map(function(g,i){return {g:g,i:i}})).slice(0,10).map(function(x){
+    var g=x.g,o=shuffle([g.a].concat(g.d));
+    return {w:g.w,ri:30+x.i,text:g.s,opts:o,ans:o.indexOf(g.a),sent:true};
+  });
+}
+function buildR3(){
+  return shuffle(SENT.map(function(s,i){return {s:s,i:i}})).slice(0,5).map(function(x){
+    var s=x.s,toks=s.split(" ");
+    var sh=shuffle(toks.map(function(t,i){return {t:t,id:i}}));
+    if(sh.map(function(x){return x.t}).join(" ")===s)sh=sh.reverse();
+    return {ri:48+x.i,text:"",sentence:s,bank:sh,ans:[]};
+  });
+}
+function norm(x){return String(x).toLowerCase().replace(/[.,;:!?'"]/g,"").replace(/\s+/g," ").trim()}
+function pattern(show){return show.split(" ").map(function(w){return w.charAt(0)+new Array(w.length).join("_")}).join(" ")}
+function buildR4(){
+  return shuffle(LINK.map(function(l,i){return {l:l,i:i}})).slice(0,8).map(function(x){var l=x.l;return {ri:54+x.i,text:l.s,h:l.h,acc:l.a,show:l.show,k:l.k,att:0,pat:pattern(l.show)}});
+}
+function buildR5(){
+  return shuffle(PARAS.map(function(ps,i){return {ps:ps,i:i}})).slice(0,2).map(function(x){
+    var ps=x.ps,cards=ps.map(function(t,i){return {t:t,id:i}}),sh=shuffle(cards);
+    if(sh.every(function(c,i){return c.id===i}))sh=sh.reverse();
+    return {ri:64+x.i,sents:ps,bank:sh,slots:ps.map(function(){return null}),locked:ps.map(function(){return false}),att:0};
+  });
+}
+function buildQs(r){return r===1?buildR1():r===2?buildR2():r===3?buildR3():r===4?buildR4():buildR5()}
+function startRound(r){
+  S.r=r;S.qi=0;S.streak=0;S.c[r-1]=0;
+  S.qs=buildQs(r);
+  show("sQuiz");renderQ();
+}
+function setScore(){$("qScore").textContent=S.score}
+function startTimer(sec){
+  clearInterval(S.tm);S.total=sec;S.dl=Date.now()+sec*1000;
+  S.tm=setInterval(tick,200);tick();
+}
+function tick(){
+  var ms=S.dl-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+  $("qTimeTxt").textContent="Còn "+left+" giây";
+  $("tbar").style.width=Math.max(0,ms/(S.total*1000)*100)+"%";
+  if(ms<=0){clearInterval(S.tm);if(!S.locked)timeUp()}
+}
+function renderQ(){
+  var info=ROUND_INFO[S.r-1],q=S.qs[S.qi],qt=$("qText");
+  S.locked=false;clearTimeout(nextT);
+  $("qRound").textContent=info.name.split(":")[0]+" · "+(S.r===5?"Đoạn ":"Câu ")+(S.qi+1)+"/"+S.qs.length;
+  $("qLabel").textContent=info.label;
+  setScore();$("qFb").textContent="";$("qFb").className="fb";$("nextBtn").hidden=true;
+  $("qOpts").hidden=true;$("qBuild").hidden=true;$("qType").hidden=true;$("qPara").hidden=true;
+  if(S.r<=2){
+    qt.textContent=q.text;qt.className="qtext"+(q.sent?" sent":"");
+    var box=$("qOpts");box.hidden=false;box.innerHTML="";
+    q.opts.forEach(function(o,i){
+      var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=String.fromCharCode(65+i)+". "+o;
+      b.addEventListener("click",function(){answerMCQ(i)});box.appendChild(b);
+    });
+  }else if(S.r===3){
+    qt.textContent="Ghép câu";qt.className="qtext";
+    $("qBuild").hidden=false;renderTiles();
+  }else if(S.r===4){
+    qt.textContent=q.text;qt.className="qtext sent";
+    $("qType").hidden=false;$("typeIn").value="";$("typeIn").disabled=false;$("typeBtn").disabled=false;
+    $("typeHint").textContent="Gợi ý nghĩa: "+q.h;$("typeHint2").textContent="";
+    try{$("typeIn").focus()}catch(e){}
+  }else{
+    qt.textContent="Sắp xếp "+q.sents.length+" câu thành một đoạn văn";qt.className="qtext sent";
+    $("qPara").hidden=false;renderPara();
+  }
+  startTimer(info.sec);
+}
+function award(){
+  S.streak++;S.c[S.r-1]++;
+  var pts=S.r===3?20:10+Math.min(S.streak-1,5);
+  S.score+=pts;setScore();return pts;
+}
+function finishQ(ok,msg,delay){
+  S.locked=true;clearInterval(S.tm);
+  var fb=$("qFb");fb.textContent=msg;fb.className="fb "+(ok?"ok":"no");
+  $("nextBtn").hidden=false;$("nextBtn").focus();
+  if(delay===undefined)delay=S.r===3&&!ok?3500:1500;
+  if(delay>0)nextT=setTimeout(advance,delay);
+}
+function answerMCQ(i){
+  if(S.locked)return;
+  var q=S.qs[S.qi],ok=i===q.ans;S.res[q.ri]=ok?1:2;
+  Array.prototype.forEach.call($("qOpts").children,function(b,k){
+    b.disabled=true;if(k===q.ans)b.classList.add("right");else if(k===i)b.classList.add("wrong");
+  });
+  if(ok){var p=award();finishQ(true,"Chính xác! +"+p)}
+  else{S.streak=0;finishQ(false,"Đáp án đúng: "+q.opts[q.ans])}
+}
+function timeUp(){
+  var q=S.qs[S.qi];
+  if(S.r<=2){
+    Array.prototype.forEach.call($("qOpts").children,function(b,k){b.disabled=true;if(k===q.ans)b.classList.add("right")});
+    S.streak=0;S.res[q.ri]=2;finishQ(false,"Hết giờ. Đáp án đúng: "+q.opts[q.ans]);
+  }else if(S.r===3){S.streak=0;S.res[q.ri]=2;finishQ(false,"Hết giờ. Câu đúng: "+q.sentence)}
+  else if(S.r===4){S.res[q.ri]=2;revealLink(q);finishQ(false,"Hết giờ. Đáp án đúng: "+q.show,0)}
+  else{S.res[q.ri]=2;revealPara(q);finishQ(false,"Hết giờ. Đây là đoạn văn đúng, em đọc kỹ rồi bấm Tiếp.",0)}
+}
+function revealLink(q){
+  $("qText").textContent=q.text.replace("____",q.show);
+  $("typeIn").disabled=true;$("typeBtn").disabled=true;
+}
+function submitType(){
+  if(S.locked)return;
+  var q=S.qs[S.qi],v=norm($("typeIn").value);
+  if(!v){$("typeIn").focus();return}
+  q.att++;
+  var ok=q.acc.some(function(a){return norm(a)===v});
+  if(ok){
+    var pts=q.att===1?10:5;S.score+=pts;S.c[3]++;setScore();if(q.att===1)S.res[q.ri]=1;
+    $("qText").textContent=q.text.replace("____",$("typeIn").value.trim());
+    $("typeIn").disabled=true;$("typeBtn").disabled=true;
+    finishQ(true,"Chính xác! +"+pts);
+  }else if(q.att===1){
+    S.res[q.ri]=2;
+    $("typeHint2").textContent="Gợi ý chữ cái: "+q.pat;
+    var fb=$("qFb");fb.textContent="Chưa đúng, em thử lại nhé.";fb.className="fb no";
+    $("typeIn").focus();$("typeIn").select();
+  }else{
+    revealLink(q);finishQ(false,"Đáp án đúng: "+q.show,0);
+  }
+}
+$("typeBtn").addEventListener("click",submitType);
+$("typeIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submitType()}});
+
+function renderPara(){
+  var q=S.qs[S.qi],sl=$("paraSlots"),bk=$("paraBank");
+  sl.innerHTML="";bk.innerHTML="";
+  q.slots.forEach(function(c,i){
+    var el=document.createElement("button");el.type="button";
+    el.className="pcard "+(c?(q.locked[i]?"lock":"fill"):"empty");
+    var n=document.createElement("b");n.textContent=(i+1)+". ";
+    el.appendChild(n);el.appendChild(document.createTextNode(c?c.t:"Chạm một câu bên dưới để đặt vào vị trí này"));
+    el.addEventListener("click",function(){
+      if(S.locked||!c||q.locked[i])return;
+      q.slots[i]=null;q.bank.push(c);renderPara();
+    });
+    sl.appendChild(el);
+  });
+  q.bank.forEach(function(c){
+    var el=document.createElement("button");el.type="button";el.className="pcard";el.textContent=c.t;
+    el.addEventListener("click",function(){
+      if(S.locked)return;
+      var k=q.slots.indexOf(null);if(k<0)return;
+      q.slots[k]=c;q.bank=q.bank.filter(function(x){return x!==c});renderPara();
+    });
+    bk.appendChild(el);
+  });
+  $("paraCheck").disabled=S.locked||q.slots.indexOf(null)>=0;
+  $("paraClear").disabled=S.locked;
+}
+function revealPara(q){
+  q.slots=q.sents.map(function(t,i){return {t:t,id:i}});
+  q.locked=q.slots.map(function(){return true});q.bank=[];
+  renderPara();$("paraCheck").disabled=true;$("paraClear").disabled=true;
+}
+$("paraClear").addEventListener("click",function(){
+  if(S.locked)return;var q=S.qs[S.qi];
+  q.slots.forEach(function(c,i){if(c&&!q.locked[i]){q.bank.push(c);q.slots[i]=null}});
+  renderPara();
+});
+$("paraCheck").addEventListener("click",function(){
+  if(S.locked)return;
+  var q=S.qs[S.qi],wrong=[];
+  q.slots.forEach(function(c,i){if(!c||c.id!==i)wrong.push(i)});
+  q.att++;
+  if(!wrong.length){
+    var pts=q.att===1?30:15;S.score+=pts;S.c[4]++;setScore();if(q.att===1)S.res[q.ri]=1;
+    q.locked=q.slots.map(function(){return true});renderPara();
+    finishQ(true,"Chính xác! +"+pts);
+  }else if(q.att===1){
+    S.res[q.ri]=2;
+    wrong.forEach(function(i){if(q.slots[i]){q.bank.push(q.slots[i]);q.slots[i]=null}});
+    q.bank=shuffle(q.bank);
+    q.slots.forEach(function(c,i){q.locked[i]=!!c});
+    renderPara();
+    var fb=$("qFb");fb.className="fb no";
+    fb.textContent="Có "+(q.slots.length-wrong.length)+" câu đã đúng vị trí (màu xanh). Em xếp lại các câu còn lại nhé.";
+  }else{
+    revealPara(q);finishQ(false,"Đây là đoạn văn đúng. Em đọc kỹ rồi bấm Tiếp.",0);
+  }
+});
+
+function renderTiles(){
+  var q=S.qs[S.qi];
+  var a=$("ansTiles"),b=$("bankTiles");a.innerHTML="";b.innerHTML="";
+  q.ans.forEach(function(t,i){
+    var el=document.createElement("button");el.type="button";el.className="tile ans";el.textContent=t.t;
+    el.addEventListener("click",function(){if(S.locked)return;q.ans.splice(i,1);q.bank.push(t);renderTiles()});a.appendChild(el);
+  });
+  q.bank.forEach(function(t,i){
+    var el=document.createElement("button");el.type="button";el.className="tile";el.textContent=t.t;
+    el.addEventListener("click",function(){if(S.locked)return;q.bank.splice(i,1);q.ans.push(t);renderTiles()});b.appendChild(el);
+  });
+  $("checkBtn").disabled=q.bank.length>0;
+}
+$("checkBtn").addEventListener("click",function(){
+  if(S.locked)return;
+  var q=S.qs[S.qi],got=q.ans.map(function(t){return t.t}).join(" ");
+  if(got===q.sentence){S.res[q.ri]=1;var p=award();finishQ(true,"Chính xác! +"+p)}
+  else{S.streak=0;S.res[q.ri]=2;finishQ(false,"Câu đúng: "+q.sentence)}
+});
+$("clearBtn").addEventListener("click",function(){
+  if(S.locked)return;var q=S.qs[S.qi];q.bank=q.bank.concat(q.ans);q.ans=[];renderTiles();
+});
+function advance(){
+  clearTimeout(nextT);
+  if(S.qi<S.qs.length-1){S.qi++;renderQ()}else endRound();
+}
+$("nextBtn").addEventListener("click",advance);
+
+function weakList(){
+  var o={};
+  for(var i=0;i<30;i++){if(S.res[i]===2)o[i]=1}
+  GAP.forEach(function(g,i){if(S.res[30+i]===2&&g.w!=null)o[g.w]=1});
+  return Object.keys(o).map(Number).sort(function(a,b){return a-b});
+}
+function weakLinks(){
+  var out=[];
+  LINK.forEach(function(l,i){if(S.res[54+i]===2&&out.indexOf(LINK_LABELS[l.k])<0)out.push(LINK_LABELS[l.k])});
+  return out;
+}
+function endRound(){
+  clearInterval(S.tm);S.rounds=S.r;
+  var done=S.r===5,wk=weakList(),wl2=[];
+  wl2=weakLinks();
+  $("bTag").textContent=ROUND_INFO[S.r-1].name;
+  $("bTitle").textContent=done?"Em đã hoàn thành cả 5 vòng!":"Xong "+ROUND_INFO[S.r-1].name.split(":")[0].toLowerCase()+"!";
+  $("bScore").textContent=S.score;
+  $("bRight").textContent=S.c[S.r-1]+"/"+S.qs.length;
+  $("bRounds").textContent=S.r+"/5";
+  var wl=$("weakList");wl.innerHTML="";
+  wk.forEach(function(i){var li=document.createElement("li");li.textContent=WORDS[i].en+": "+WORDS[i].vi;wl.appendChild(li)});
+  if(wl2.length){var li=document.createElement("li");li.textContent="Từ nối cần luyện thêm: "+wl2.join("; ");wl.appendChild(li)}
+  $("weakPanel").hidden=!(done&&(wk.length||wl2.length));
+  $("codeOut").value=buildCode(S.name,S.score,S.rounds,S.res);
+  $("copyMsg").textContent="";
+  $("nextRoundBtn").hidden=done;$("replayBtn").hidden=!done;
+  if(!done)$("nextRoundBtn").textContent="Vào "+ROUND_INFO[S.r].name.split(":")[0].toLowerCase();
+  show("sBetween");
+}
+$("nextRoundBtn").addEventListener("click",function(){startRound(S.r+1)});
+$("replayBtn").addEventListener("click",function(){var n=S.name;newGame(n.replace(/_/g," "));startRound(1)});
+$("copyBtn").addEventListener("click",function(){
+  var inp=$("codeOut");inp.focus();inp.select();
+  var done=function(ok){$("copyMsg").textContent=ok?"Đã sao chép mã.":"Chưa sao chép được. Em nhấn giữ vào mã để chép thủ công."};
+  try{navigator.clipboard.writeText(inp.value).then(function(){done(true)},function(){done(false)})}catch(e){done(false)}
+});
+$("startBtn").addEventListener("click",function(){
+  var n=$("nameIn").value;
+  if(!n.trim()){$("nameIn").focus();$("nameIn").setAttribute("aria-invalid","true");return}
+  try{localStorage.setItem("vq-name",n)}catch(e){}
+  newGame(n);startRound(1);
+});
+$("nameIn").addEventListener("keydown",function(e){if(e.key==="Enter")$("startBtn").click()});
+try{var sv=localStorage.getItem("vq-name");if(sv)$("nameIn").value=sv}catch(e){}
+
+/* ---------- GIÁO VIÊN ---------- */
+var KEY="vq-teacher-codes",codes=[],sampleMode=false;
+try{codes=(JSON.parse(localStorage.getItem(KEY)||"[]")||[]).filter(function(x){var r=parseCode(x);return r&&!r.err})}catch(e){codes=[]}
+function saveCodes(){try{localStorage.setItem(KEY,JSON.stringify(codes))}catch(e){}}
+function latestPerStudent(list){
+  var m={};
+  list.forEach(function(raw){
+    var r=parseCode(raw);if(!r||r.err)return;
+    var k=r.name.toLowerCase(),o=m[k];
+    if(!o||r.rounds>o.rounds||(r.rounds===o.rounds&&r.score>=o.score))m[k]=r;
+  });
+  return Object.keys(m).map(function(k){return m[k]});
+}
+function bar(label,pct,right,lav){
+  var d=document.createElement("div");d.className="hb";
+  var a=document.createElement("span");a.textContent=label;
+  var t=document.createElement("div");t.className="t"+(lav?" lav":"");var f=document.createElement("div");f.style.width=Math.max(0,Math.min(100,pct))+"%";t.appendChild(f);
+  var c=document.createElement("span");c.textContent=right;c.style.textAlign="right";
+  d.appendChild(a);d.appendChild(t);d.appendChild(c);return d;
+}
+var RND=["Vòng 1: Nối nghĩa","Vòng 2: Điền từ","Vòng 3: Sắp xếp câu","Vòng 4: Tự gõ từ nối","Vòng 5: Ghép đoạn"];
+var qSort="wrong",lastRows=[];
+function stack(a,b){
+  var sb=document.createElement("div");sb.className="sb";
+  var tot=a+b,g=document.createElement("i"),r=document.createElement("i");g.className="g";r.className="r";
+  g.style.width=tot?a/tot*100+"%":"0";r.style.width=tot?b/tot*100+"%":"0";
+  sb.appendChild(g);sb.appendChild(r);return sb;
+}
+function qrow(label,right,wrong,tagTxt){
+  var d=document.createElement("div");d.className="qr"+(right+wrong===0?" dim":"");
+  var a=document.createElement("span");a.textContent=(tagTxt?tagTxt+" · ":"")+label;
+  var c=document.createElement("span");c.textContent=right+wrong?"Đúng "+right+" · Sai "+wrong:"chưa em nào gặp";
+  d.appendChild(a);d.appendChild(stack(right,wrong));d.appendChild(c);return d;
+}
+function renderQStats(){
+  var rows=lastRows,right=[],wrong=[];
+  for(var i=0;i<NRES;i++){right.push(0);wrong.push(0)}
+  rows.forEach(function(r){for(var i=0;i<NRES;i++){if(r.res[i]===1)right[i]++;else if(r.res[i]===2)wrong[i]++}});
+  var top=$("topBars");top.innerHTML="";
+  var all=ITEMS.map(function(x,i){return i}).filter(function(i){return wrong[i]>0});
+  all.sort(function(a,b){return wrong[b]/(right[b]+wrong[b])-wrong[a]/(right[a]+wrong[a])||wrong[b]-wrong[a]});
+  if(!all.length){var pp=document.createElement("p");pp.className="muted";pp.textContent="Chưa có câu nào bị sai.";top.appendChild(pp)}
+  all.slice(0,5).forEach(function(i){top.appendChild(qrow(ITEMS[i].t,right[i],wrong[i],"V"+(ITEMS[i].r+1)))});
+  var box=$("qStats");box.innerHTML="";
+  var open=0;
+  for(var r=0;r<5;r++){if(rows.some(function(x){return x.rounds>r}))open=r}
+  for(var r2=0;r2<5;r2++){
+    var ids=[];ITEMS.forEach(function(x,i){if(x.r===r2)ids.push(i)});
+    var asked=0;ids.forEach(function(i){asked+=right[i]+wrong[i]});
+    var det=document.createElement("details");if(r2===open&&asked)det.open=true;
+    var sm=document.createElement("summary");
+    var n=rows.filter(function(x){return x.rounds>r2}).length;
+    sm.textContent=RND[r2]+" ("+n+" em đã làm)";det.appendChild(sm);
+    if(qSort==="wrong")ids.sort(function(a,b){
+      var ta=right[a]+wrong[a],tb=right[b]+wrong[b];
+      var ra=ta?wrong[a]/ta:-1,rb=tb?wrong[b]/tb:-1;
+      return rb-ra||wrong[b]-wrong[a]||a-b;
+    });
+    ids.forEach(function(i){det.appendChild(qrow(ITEMS[i].t,right[i],wrong[i]))});
+    box.appendChild(det);
+  }
+}
+function renderDash(list){
+  var rows=latestPerStudent(list);
+  lastRows=rows;
+  $("dash").hidden=!rows.length;
+  $("sampleTag").hidden=!sampleMode;
+  if(!rows.length)return;
+  rows.sort(function(a,b){return b.score-a.score});
+  var n=rows.length,sum=0,done=0,mx=0;
+  rows.forEach(function(r){sum+=r.score;if(r.rounds===5)done++;if(r.score>mx)mx=r.score});
+  $("kN").textContent=n;$("kDone").textContent=done+"/"+n;$("kAvg").textContent=Math.round(sum/n);$("kMax").textContent=mx;
+  var rb=$("roundBars");rb.innerHTML="";
+  RND.forEach(function(name,x){
+    var dn=rows.filter(function(r){return r.rounds>x}),tot=0;
+    dn.forEach(function(r){tot+=r.c[x]});
+    var pct=dn.length?tot/(dn.length*RLEN[x])*100:0;
+    rb.appendChild(bar(name,pct,dn.length?Math.round(pct)+"% ("+dn.length+" em)":"chưa có",true));
+  });
+  renderQStats();
+  var tb=$("tbody");tb.innerHTML="";
+  rows.forEach(function(r,idx){
+    var tr=document.createElement("tr");
+    function td(t){var c=document.createElement("td");c.textContent=t;tr.appendChild(c);return c}
+    td(idx+1);td(r.name);
+    var c=document.createElement("td"),dots=document.createElement("span");dots.className="dots";
+    for(var k=0;k<5;k++){var i=document.createElement("i");if(k<r.rounds)i.className="on";dots.appendChild(i)}
+    c.appendChild(dots);tr.appendChild(c);
+    td(r.score);
+    for(var m=0;m<5;m++)td(r.rounds>m?r.c[m]+"/"+RLEN[m]:"-");
+    tb.appendChild(tr);
+  });
+}
+$("sortBtn").addEventListener("click",function(){
+  qSort=qSort==="wrong"?"order":"wrong";
+  this.textContent="Sắp xếp: "+(qSort==="wrong"?"sai nhiều nhất":"thứ tự câu");
+  renderQStats();
+});
+var RX=/VQ2-[A-Za-z0-9_]+-\d{1,3}-\d-[0-9A-Za-z]{24}-[0-9A-Za-z]{2}/g;
+function ingest(text){
+  var found=text.match(RX)||[],added=0,errs=[];
+  found.forEach(function(tok){
+    var r=parseCode(tok);
+    if(!r||r.err){errs.push("Mã "+tok.slice(0,26)+"…: "+(r?r.err:"không đọc được"));return}
+    if(codes.indexOf(r.raw)<0){codes.push(r.raw);added++}
+  });
+  var loose=text.match(/VQ2?-\S+/g)||[];
+  loose.forEach(function(tok){
+    if(!/^VQ2-[A-Za-z0-9_]+-\d{1,3}-\d-[0-9A-Za-z]{24}-[0-9A-Za-z]{2}/.test(tok))errs.push("Mã thiếu ký tự hoặc là mã cũ: "+tok.slice(0,26)+"…");
+  });
+  return {added:added,found:found.length,errs:errs};
+}
+function pad2(x){return String(x).padStart(2,"0")}
+function doIngest(){
+  var txt=$("pasteIn").value;if(!txt.trim())return;
+  var r=ingest(txt);sampleMode=false;saveCodes();
+  $("pasteErr").textContent=r.errs.join("\n");
+  var d=new Date();
+  $("updInfo").textContent="Cập nhật lúc "+pad2(d.getHours())+":"+pad2(d.getMinutes())+":"+pad2(d.getSeconds())+": tìm thấy "+r.found+" mã, "+r.added+" mã mới, tổng "+codes.length+" mã.";
+  if(!r.errs.length)$("pasteIn").value="";
+  renderDash(codes);
+}
+$("addBtn").addEventListener("click",doIngest);
+var pasteT=null;
+$("pasteIn").addEventListener("input",function(){clearTimeout(pasteT);pasteT=setTimeout(doIngest,500)});
+$("clearAllBtn").addEventListener("click",function(){
+  if(!window.__confirmClear){window.__confirmClear=true;$("clearAllBtn").textContent="Nhấn lần nữa để xóa hết";setTimeout(function(){window.__confirmClear=false;$("clearAllBtn").textContent="Xóa hết"},3000);return}
+  codes=[];saveCodes();sampleMode=false;$("updInfo").textContent="";$("pasteErr").textContent="";window.__confirmClear=false;$("clearAllBtn").textContent="Xóa hết";renderDash(codes);
+});
+$("sampleBtn").addEventListener("click",function(){
+  var names=["An 10A12","Binh 10A12","Chi 10A12","Dung 10A12","Giang 10A12","Ha 10A12","Khoa 10A12","Linh 10A12","Minh 10A12","Nga 10A12","Phuc 10A12","Quan 10A12"];
+  var sizes=[30,18,6,10,3];
+  var sm=names.map(function(n){
+    var rounds=1+Math.floor(Math.random()*5),res=new Array(NRES).fill(0),sc=0;
+    for(var r=0;r<rounds;r++){
+      var idx=shuffle(Array.apply(null,Array(sizes[r])).map(function(_,i){return i})).slice(0,RLEN[r]);
+      idx.forEach(function(i){var good=Math.random()<[.8,.7,.6,.65,.5][r]+(i%4===0?-.25:0);res[OFF[r]+i]=good?1:2;if(good)sc+=[11,11,20,8,25][r]});
+    }
+    return buildCode(cleanName(n),sc,rounds,res);
+  });
+  sampleMode=true;renderDash(sm);
+});
+
+/* ---------- CHỌN GIAO DIỆN THEO #giao-vien ---------- */
+function route(){
+  var t=location.hash==="#giao-vien";
+  $("viewTeacher").hidden=!t;$("viewStudent").hidden=t;
+  if(t)renderDash(codes);
+  document.title=t?"Bảng tiến độ lớp: Vocab Quest":"Vocab Quest: Hoạt động cộng đồng";
+}
+$("toStudent").addEventListener("click",function(e){e.preventDefault();location.hash="";route()});
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+</body>
+</html>
